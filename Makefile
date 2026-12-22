@@ -47,6 +47,13 @@ image: fadalos.elf build/BOOTX64.EFI
 boot-test: image
 	python3 tools/qemu_boot_check.py
 
+release-package: image
+	cp build/FadalOS.utm.zip FadalOS.utm.zip
+	rm -rf /tmp/fadalos-kernel-package
+	mkdir -p /tmp/fadalos-kernel-package/fadalos-kernel
+	cp -a .github COPYING CREDITS Documentation Kconfig MAINTAINERS Makefile README.md arch block certs crypto drivers fs include init ipc kernel lib mm net samples scripts security sound tools usr virt /tmp/fadalos-kernel-package/fadalos-kernel/
+	cd /tmp/fadalos-kernel-package && zip -qr $(CURDIR)/fadalos-kernel.zip fadalos-kernel
+
 # Host tests (no hardware needed)
 HOSTSRC := lib/strutil.c lib/vsnprintf.c fs/ramfs.c net/core/netcore.c net/ipv4/dhcp.c net/ipv4/dns.c \
            net/ipv4/tcp.c net/ipv4/tcp4.c net/ipv4/tcp4_native.c net/http/http.c usr/shell/term.c usr/shell/shell.c \
@@ -74,4 +81,4 @@ crypto-tests:
 clean:
 	rm -rf build
 	rm -f $(OBJS) fadalos.elf BOOTX64.EFI tools/tcp4_test tools/nettest tools/guirender tools/fstest tools/persisttest tools/htmltest tools/crypto_t tools/pk_t tools/x509_t tools/tlstest
-.PHONY: all clean test render loader image boot-test crypto-tests
+.PHONY: all clean test render loader image boot-test release-package crypto-tests

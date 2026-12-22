@@ -1,0 +1,35 @@
+name: release-fadalos
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build FadalOS packages
+        run: |
+          make test
+          make image
+          cp build/FadalOS.utm.zip FadalOS.utm.zip
+          rm -rf /tmp/fadalos-kernel-package
+          mkdir -p /tmp/fadalos-kernel-package/fadalos-kernel
+          cp -a .github COPYING CREDITS Documentation Kconfig MAINTAINERS Makefile README.md arch block certs crypto drivers fs include init ipc kernel lib mm net samples scripts security sound tools usr virt /tmp/fadalos-kernel-package/fadalos-kernel/
+          cd /tmp/fadalos-kernel-package
+          zip -qr "$GITHUB_WORKSPACE/fadalos-kernel.zip" fadalos-kernel
+      - name: Create or update GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release view "$TAG" >/dev/null 2>&1 \
+            && gh release upload "$TAG" FadalOS.utm.zip fadalos-kernel.zip --clobber \
+            || gh release create "$TAG" FadalOS.utm.zip fadalos-kernel.zip \
+               --title "FadalOS $TAG" \
+               --notes "Built from $TAG. Includes the UTM package and kernel source archive."
