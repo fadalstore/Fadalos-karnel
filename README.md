@@ -16,6 +16,8 @@ Open `FadalOS.utm` (unzip `FadalOS.utm.zip` first). It is preconfigured: Q35, 1 
 standard VGA, **e1000** network (user-mode NAT), **PS/2 controller forced** (our keyboard driver is PS/2).
 If UTM refuses the package, create the VM by hand with those settings and import `Data/fadalos.img` as an IDE drive.
 Start: the desktop appears, DHCP runs automatically, then try `ping example.com`, `wget http://...`.
+If DHCP is slow or unavailable, FadalOS uses the UTM/QEMU NAT defaults
+(`10.0.2.15`, gateway `10.0.2.2`, DNS `10.0.2.3`) and retries DHCP every 30 seconds.
 
 ## Desktop
 Bottom taskbar with **Start** menu (Terminal, Files - Home, Downloads, Files - Root, System Monitor, System Settings,

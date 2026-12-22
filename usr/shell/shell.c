@@ -105,7 +105,17 @@ static void c_dhcp(void){
     if(!net_present()){ out("no network card\n"); return; }
     out("requesting address...\n");
     if(dhcp_start() == 0){ char a[16]; ipstr(a, net_cfg.ip); term_color(C_GRN); pf("ok: %s\n", a); term_color(C_DEF); }
-    else { term_color(C_RED); out("DHCP failed (no reply)\n"); term_color(C_DEF); }
+    else {
+        net_cfg.ip = IP4(10,0,2,15);
+        net_cfg.mask = IP4(255,255,255,0);
+        net_cfg.gw = IP4(10,0,2,2);
+        net_cfg.dns = IP4(10,0,2,3);
+        term_color(C_YEL);
+        out("DHCP no reply - using UTM/QEMU NAT defaults\n");
+        term_color(C_GRN);
+        out("ok: 10.0.2.15 (gw 10.0.2.2, dns 10.0.2.3)\n");
+        term_color(C_DEF);
+    }
 }
 static u32 need_ip(const char *host){
     u32 ip = dns_resolve(host);

@@ -9,6 +9,14 @@
 #include <fadal/crypto.h>
 
 static void idle(void){ gui_tick(); }
+static u32 dhcp_retry_last;
+
+static void retry_dhcp(void){
+    u32 now = time_ms();
+    if(dhcp_retry_last && (u32)(now - dhcp_retry_last) < 30000u) return;
+    dhcp_retry_last = now;
+    if(net_present()) dhcp_start();
+}
 
 void kmain(struct boot_info *bi){
     serial_init();
@@ -51,6 +59,7 @@ void kmain(struct boot_info *bi){
         net_poll();
         persist_tick();
         gui_tick();
+        retry_dhcp();
         __asm__ volatile("pause");
     }
 }
