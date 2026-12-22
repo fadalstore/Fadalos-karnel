@@ -1,0 +1,7 @@
+# FadalOS configuration (placeholder)
+config NET_TCP4
+	bool "TCP4 connect (fail-closed stub)"
+	default y
+config NET_TLS
+	bool "TLS (not implemented)"
+	default n

@@ -1,0 +1,21 @@
+name: build-fadalos
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python crypto cross-check libraries
+        run: pip install cryptography
+      - name: Host tests (network stack, filesystem, GUI, crypto, TLS interop with OpenSSL)
+        run: make test
+      - name: Kernel + UEFI loader + disk image + UTM package
+        run: make image
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FadalOS-utm
+          path: |
+            build/FadalOS.utm.zip
+            build/fadalos.img

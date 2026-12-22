@@ -1,0 +1,14 @@
+build/
+*.o
+*.elf
+BOOTX64.EFI
+tools/tcp4_test
+tools/nettest
+tools/fstest
+tools/htmltest
+tools/persisttest
+tools/guirender
+tools/crypto_t
+tools/pk_t
+tools/x509_t
+tools/tlstest
