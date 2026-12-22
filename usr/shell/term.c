@@ -35,6 +35,8 @@ static void scroll(void){
 }
 static void newline(void){ term_cx = 0; if(++term_cy >= term_rows){ term_cy = term_rows-1; scroll(); } }
 void term_putc(char c){
+    extern void serial_putc(char c);
+    serial_putc(c);
     term_dirty = 1;
     if(c=='\r') return;
     if(c=='\n'){ newline(); return; }

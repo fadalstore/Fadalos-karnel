@@ -42,6 +42,40 @@ static void prompt(void){
 }
 
 static u32 parse_u(const char *s){ u32 v=0; while(*s>='0'&&*s<='9') v=v*10+(u32)(*s++-'0'); return v; }
+static int parse_port(const char *s){
+    if(!s || !*s) return 0;
+    u32 v = 0;
+    while(*s >= '0' && *s <= '9') v = v*10u + (u32)(*s++-'0');
+    if(*s || v == 0 || v > 65535) return -1;
+    return (int)v;
+}
+
+#define SECURITY_SCAN_MAX 16
+static int parse_scan_ports(const char *spec, u16 *ports){
+    int count = 0;
+    if(!spec){ static const u16 defaults[] = {22,25,53,80,443,8080}; for(u32 i=0;i<sizeof defaults/sizeof defaults[0];i++) ports[count++] = defaults[i]; return count; }
+    const char *p = spec;
+    while(*p){
+        while(*p == ',') p++;
+        if(!*p) break;
+        char tmp[32]; u32 n=0;
+        while(*p && *p != ',' && n+1<sizeof tmp) tmp[n++] = *p++;
+        tmp[n]=0;
+        char *dash = strchr(tmp, '-');
+        if(dash){
+            *dash=0;
+            int first=parse_port(tmp), last=parse_port(dash+1);
+            if(first < 0 || last < first || last-first > SECURITY_SCAN_MAX-count) return -1;
+            for(int port=first; port<=last && count<SECURITY_SCAN_MAX; port++) ports[count++]=(u16)port;
+        } else {
+            int port=parse_port(tmp);
+            if(port < 0 || count >= SECURITY_SCAN_MAX) return -1;
+            ports[count++]=(u16)port;
+        }
+        if(*p==',') p++;
+    }
+    return count;
+}
 
 /* ---------- commands ---------- */
 static void c_help(void){
@@ -54,7 +88,10 @@ static void c_help(void){
         "  ping HOST            ICMP echo\n  nslookup HOST        DNS lookup\n"
         "  wget URL [FILE]      download to ~/Downloads (host names use HTTPS, then HTTP)\n"
         "  curl URL             print response body\n  curl -I URL          HTTP HEAD/status\n  curl -o FILE URL     save response\n"
-        "  portcheck HOST PORT  TCP connect test\n  reboot\n");
+        "  portcheck HOST PORT  TCP connect test\n"
+        "  scan HOST [PORTS]    bounded TCP scan (up to 16 ports, 500 ms/port)\n"
+        "  netstat              network counters and interface state\n"
+        "  reboot\n");
 }
 static void c_ifconfig(void){
     char a[16], g[16], d[16], m[16];
@@ -100,6 +137,34 @@ static void c_portcheck(const char *host, const char *port){
     enum tcp4_result r = tcp4_connect(ip, (u16)parse_u(port), 2000);
     static const char *nm[] = { "open", "closed", "filtered/timeout", "unavailable", "error" };
     pf("%s:%s  %s\n", host, port, nm[r]);
+}
+
+static void c_netstat(void){
+    if(!net_present()){ out("no network interface\n"); return; }
+    char a[16], g[16], d[16];
+    ipstr(a, net_cfg.ip); ipstr(g, net_cfg.gw); ipstr(d, net_cfg.dns);
+    pf("interface %s  ip %s  gw %s  dns %s\n", net_cfg.nic, a, g, d);
+    pf("rx %u packets / %u bytes\n", net_rx_pkts, net_rx_bytes);
+    pf("tx %u packets / %u bytes\n", net_tx_pkts, net_tx_bytes);
+    pf("tcp clients bounded by kernel (max 4 concurrent)\n");
+}
+
+static void c_scan(const char *host, const char *spec){
+    if(!host){ out("usage: scan HOST [PORTS]\n"); out("example: scan 192.168.1.10 22,80,443\n"); return; }
+    u32 ip = need_ip(host); if(!ip) return;
+    u16 ports[SECURITY_SCAN_MAX];
+    int count = parse_scan_ports(spec, ports);
+    if(count <= 0){ out("scan: invalid ports (use 1-65535, up to 16 ports)\n"); return; }
+    tcp4_use_native();
+    pf("TCP scan %s (%u ports, 500 ms/port)\n", host, (u32)count);
+    int open_count = 0;
+    for(int i=0;i<count;i++){
+        enum tcp4_result r = tcp4_connect(ip, ports[i], 500);
+        if(r == TCP4_OPEN){ term_color(C_GRN); pf("  %u/tcp open\n", (u32)ports[i]); term_color(C_DEF); open_count++; }
+        else if(r == TCP4_CLOSED) pf("  %u/tcp closed\n", (u32)ports[i]);
+        else if(r == TCP4_TIMEOUT) pf("  %u/tcp filtered/timeout\n", (u32)ports[i]);
+    }
+    pf("scan complete: %d open\n", open_count);
 }
 
 struct dl { struct rfile *f; u32 shown; int print; u32 printed; };
@@ -302,6 +367,8 @@ static void run(char *l){
     else if(!strcmp(c,"wget")) c_get(argv[1], argv[2], 1);
     else if(!strcmp(c,"curl")) c_curl(argc, argv);
     else if(!strcmp(c,"portcheck")) c_portcheck(argv[1], argv[2]);
+    else if(!strcmp(c,"scan")) c_scan(argv[1], argv[2]);
+    else if(!strcmp(c,"netstat")) c_netstat();
     else if(!strcmp(c,"reboot")) arch_reboot();
     else { term_color(C_RED); pf("%s: command not found (try: help)\n", c); term_color(C_DEF); }
     redir = NULL;

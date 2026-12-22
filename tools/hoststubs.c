@@ -10,6 +10,9 @@ void *kzalloc(usize n){ return calloc(1, n); }
 usize heap_used(void){ return 3u << 20; }
 usize heap_total(void){ return 256u << 20; }
 void arch_reboot(void){}
+void serial_init(void){}
+void serial_putc(char c){ (void)c; }
+int serial_poll(void){ return -1; }
 void (*printk_hook)(char c);
 __attribute__((weak)) int gui_set_scale(int n){ (void)n; return -1; }
 __attribute__((weak)) int gui_scale(void){ return 1; }

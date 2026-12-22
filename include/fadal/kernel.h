@@ -26,6 +26,7 @@ void panic(const char *msg) __attribute__((noreturn));
 
 void serial_init(void);
 void serial_putc(char c);
+int  serial_poll(void);
 
 void  heap_init(void *base, usize size);
 void *kmalloc(usize n);

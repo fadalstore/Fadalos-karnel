@@ -255,6 +255,8 @@ int main(void){
     type("curl example.test/chunked"); CHECK(screen_has("Hello chunked world"));
     type("portcheck example.test 80"); CHECK(screen_has("open"));
     type("portcheck example.test 81"); CHECK(screen_has("closed"));
+    type("scan example.test 80,81"); CHECK(screen_has("1 open"));
+    type("netstat"); CHECK(screen_has("10.0.2.15") && screen_has("tcp clients bounded"));
     type("wget https://example.test/x"); CHECK(screen_has("TLS"));
     type("bogus"); CHECK(screen_has("command not found"));
     CHECK(bad_csum == 0);

@@ -35,6 +35,11 @@ void kmain(struct boot_info *bi){
     gui_render();
     shell_autostart();
     for(;;){
+        int sc;
+        while((sc = serial_poll()) >= 0){
+            if(sc == '\r') sc = '\n';
+            shell_key(sc);
+        }
         int k, dx, dy, bt;
         while((k = kbd_poll()) >= 0) gui_key(k);
         int ax = 0, ay = 0, ab = -1;

@@ -28,6 +28,11 @@ F3 settings, F4 monitor). Filesystem is a RAM disk with real folders (`/home/fad
 ## Shell commands
 help clear echo ls cd pwd mkdir touch cat rm whoami hostname zoom uname uptime free neofetch ifconfig dhcp ping nslookup wget curl portcheck reboot
 (`echo text > file` and `>>` work; Up/Down = history; Ctrl-L = clear.)
+Security and network diagnostics:
+`ping HOST`, `nslookup HOST`, `portcheck HOST PORT`, `scan HOST [PORTS]`,
+`netstat`, `curl [-I] [-o FILE] URL`, and `wget URL [FILE]`.
+`scan` is bounded to 16 ports and 500 ms per port. COM1 serial input mirrors the
+shell and can be used for a headless terminal.
 
 ## Web browser
 Start -> Web Browser (F6, or `browse URL`). Address bar (Ctrl-L), clickable links, Back (`<` / Backspace), scrollbar, PgUp/PgDn.
