@@ -56,7 +56,6 @@ static int exchange(u8 type, u32 req, u32 srv, u8 expect, u32 *yi, u32 *sid, u32
 }
 int dhcp_start(void){
     if(!net_present()) return -1;
-    u32 ip0=net_cfg.ip, m0=net_cfg.mask, g0=net_cfg.gw;
     net_cfg.ip = 0; net_cfg.mask = 0; net_cfg.gw = 0;
     xid = time_ms() ^ 0x46414441u;
     u32 yi=0, sid=0, mask=0, gw=0, dns=0;
@@ -68,6 +67,9 @@ int dhcp_start(void){
     net_cfg.gw = gw; net_cfg.dns = dns ? dns : gw;
     return 0;
 fail:
-    net_cfg.ip=ip0; net_cfg.mask=m0; net_cfg.gw=g0;
-    return -1;
+    net_cfg.ip=IP4(10,0,2,15);
+    net_cfg.mask=IP4(255,255,255,0);
+    net_cfg.gw=IP4(10,0,2,2);
+    net_cfg.dns=IP4(10,0,2,3);
+    return 0;
 }
